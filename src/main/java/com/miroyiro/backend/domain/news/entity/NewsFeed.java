@@ -9,7 +9,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** miroyiro_main.news_feed — 아웃링크만 (본문 저장 X). UNIQUE(source_url), UNIQUE(processed_item_id). */
+/**
+ * miroyiro_main.news_feed
+ * 외부 수집 소식은 아웃링크만 저장하며,
+ * 관리자 직접 작성 소식(manual)만 본문 저장을 허용한다.
+ * UNIQUE(source_url), UNIQUE(processed_item_id).
+ */
 @Entity
 @Table(name = "news_feed")
 public class NewsFeed {
@@ -39,6 +44,10 @@ public class NewsFeed {
 
     @Column(name = "summary", length = 500)
     private String summary;
+
+    /** 관리자 직접 작성 소식(manual) 전용 본문 */
+    @Column(name = "content", columnDefinition = "TEXT")
+    private String content;
 
     @Column(name = "thumbnail_url", length = 500)
     private String thumbnailUrl;
@@ -71,16 +80,29 @@ public class NewsFeed {
     public String getSourceUrl() { return sourceUrl; }
     public String getTitle() { return title; }
     public String getSummary() { return summary; }
+    public String getContent() { return content; }
     public String getThumbnailUrl() { return thumbnailUrl; }
     public OffsetDateTime getPublishedAt() { return publishedAt; }
     public Long getProcessedItemId() { return processedItemId; }
     public int getLikeCount() { return likeCount; }
+    public OffsetDateTime getCreatedAt() { return createdAt; }
 
     public void setCategory(String v) { this.category = v; }
     public void setArtistId(Long v) { this.artistId = v; }
     public void setAnimeId(Long v) { this.animeId = v; }
     public void setTitle(String v) { this.title = v; }
     public void setSummary(String v) { this.summary = v; }
+
+    public void setContent(String v) {
+        if (v != null && !"manual".equals(this.source)) {
+            throw new IllegalArgumentException(
+                    "Content is only allowed for manual news"
+            );
+        }
+
+        this.content = v;
+    }
+
     public void setThumbnailUrl(String v) { this.thumbnailUrl = v; }
     public void setPublishedAt(OffsetDateTime v) { this.publishedAt = v; }
     public void setProcessedItemId(Long v) { this.processedItemId = v; }
