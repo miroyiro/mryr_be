@@ -50,6 +50,10 @@ public class Event {
     @Column(name = "city", length = 50)
     private String city;
 
+    /** ISO 3166-1 alpha-2 국가 코드 */
+    @Column(name = "country", columnDefinition = "CHAR(2)", nullable = false)
+    private String country = "KR";
+
     @Column(name = "lat", precision = 9, scale = 6)
     private BigDecimal lat;
 
@@ -99,6 +103,14 @@ public class Event {
     @Column(name = "processed_item_id")
     private Long processedItemId;
 
+    /** 관리자 수동 등록 시 작성자 ID */
+    @Column(name = "created_by")
+    private Long createdBy;
+
+    /** 이벤트 상세 조회수 */
+    @Column(name = "view_count", nullable = false, insertable = false, updatable = false)
+    private int viewCount;
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private OffsetDateTime createdAt;
 
@@ -138,6 +150,11 @@ public class Event {
     public String getSourceId() { return sourceId; }
     public String getSourceUrl() { return sourceUrl; }
     public Long getProcessedItemId() { return processedItemId; }
+    public String getCountry() { return country; }
+    public Long getCreatedBy() { return createdBy; }
+    public int getViewCount() { return viewCount; }
+    public OffsetDateTime getCreatedAt() { return createdAt; }
+    public OffsetDateTime getUpdatedAt() { return updatedAt; }
 
     public void setCategory(String v) { this.category = v; }
     public void setArtistId(Long v) { this.artistId = v; }
@@ -161,4 +178,6 @@ public class Event {
     public void setTicketUrl(String v) { this.ticketUrl = v; }
     public void setSourceUrl(String v) { this.sourceUrl = v; }
     public void setProcessedItemId(Long v) { this.processedItemId = v; }
+    public void setCountry(String v) { this.country = v; }
+    public void setCreatedBy(Long v) { this.createdBy = v; }
 }
