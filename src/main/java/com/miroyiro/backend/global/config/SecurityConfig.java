@@ -186,6 +186,14 @@ public class SecurityConfig {
                         "/api/calendar/**"
                 ).authenticated()
 
+                // Anime follow
+                .requestMatchers(HttpMethod.POST, "/api/anime/{id}/follow").authenticated()
+                .requestMatchers(HttpMethod.DELETE, "/api/anime/{id}/follow").authenticated()
+
+                // Home
+                .requestMatchers(HttpMethod.GET, "/api/home/feed").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/home/onboarding/follow").authenticated()
+
                 // 12. 기존 팀 정책 유지
                 .requestMatchers("/api/**").permitAll()
 
@@ -214,7 +222,18 @@ public class SecurityConfig {
 
         return registration;
     }
+    // 내부 API 필터의 서블릿 자동 등록 방지
+    @Bean
+    FilterRegistrationBean<InternalKeyFilter> internalKeyFilterRegistration(
+            InternalKeyFilter filter
+    ) {
+        FilterRegistrationBean<InternalKeyFilter> registration =
+                new FilterRegistrationBean<>(filter);
 
+        registration.setEnabled(false);
+
+        return registration;
+    }
     // 기존 CORS 설정 유지
     @Bean
     CorsConfigurationSource corsConfigurationSource(
